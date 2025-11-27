@@ -2,7 +2,7 @@
 
 A professional UiPath Action Center application for loan approval workflows, enabling review, risk assessment, and decision-making for automation-provided loan applications.
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/swati354/loanreview-action-center)
 
 ## Overview
 
@@ -176,7 +176,7 @@ bun run preview
 
 This application is designed to deploy seamlessly on Cloudflare Pages:
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/swati354/loanreview-action-center)
 
 #### Manual Deployment
 
