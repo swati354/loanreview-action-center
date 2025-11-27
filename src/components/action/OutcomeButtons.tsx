@@ -1,136 +1,81 @@
 /**
- * OutcomeButtons Component
- *
- * Renders action buttons for completing Action Center tasks.
- * Each button represents a possible outcome (e.g., Approve, Reject, Escalate).
+ * Outcome Buttons Component
+ * 
+ * Renders outcome buttons for Action Center task completion.
+ * Automatically applies appropriate styling and icons based on outcome names.
  */
-
+import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, X, AlertCircle, ArrowRight } from 'lucide-react';
-
+import { Check, X, AlertTriangle, ArrowRight } from 'lucide-react';
 interface OutcomeButtonsProps {
-  /** Array of outcome names */
   outcomes: string[];
-  /** Callback when an outcome is selected */
   onOutcome: (outcome: string) => void;
-  /** Whether buttons should be disabled */
   disabled?: boolean;
-  /** Whether task is in read-only mode */
-  readOnly?: boolean;
-  /** Custom class name */
   className?: string;
 }
-
 /**
- * Get icon for common outcome types
+ * Get appropriate styling and icon for outcome button
  */
-function getOutcomeIcon(outcome: string) {
+function getOutcomeStyle(outcome: string) {
   const lowerOutcome = outcome.toLowerCase();
-
   if (lowerOutcome.includes('approve') || lowerOutcome.includes('accept') || lowerOutcome.includes('confirm')) {
-    return <Check className="h-4 w-4 mr-2" />;
+    return {
+      variant: 'default' as const,
+      className: 'bg-green-600 hover:bg-green-700 text-white',
+      icon: Check,
+    };
   }
   if (lowerOutcome.includes('reject') || lowerOutcome.includes('deny') || lowerOutcome.includes('decline')) {
-    return <X className="h-4 w-4 mr-2" />;
+    return {
+      variant: 'destructive' as const,
+      className: '',
+      icon: X,
+    };
   }
-  if (lowerOutcome.includes('escalate') || lowerOutcome.includes('review') || lowerOutcome.includes('pending')) {
-    return <AlertCircle className="h-4 w-4 mr-2" />;
+  if (lowerOutcome.includes('escalate') || lowerOutcome.includes('review') || lowerOutcome.includes('flag')) {
+    return {
+      variant: 'outline' as const,
+      className: 'border-yellow-500 text-yellow-700 hover:bg-yellow-50',
+      icon: AlertTriangle,
+    };
   }
-  return <ArrowRight className="h-4 w-4 mr-2" />;
+  // Default styling for other outcomes
+  return {
+    variant: 'outline' as const,
+    className: '',
+    icon: ArrowRight,
+  };
 }
-
 /**
- * Get button variant for common outcome types
- */
-function getOutcomeVariant(outcome: string): 'default' | 'destructive' | 'outline' | 'secondary' {
-  const lowerOutcome = outcome.toLowerCase();
-
-  if (lowerOutcome.includes('approve') || lowerOutcome.includes('accept') || lowerOutcome.includes('confirm')) {
-    return 'default';
-  }
-  if (lowerOutcome.includes('reject') || lowerOutcome.includes('deny') || lowerOutcome.includes('decline')) {
-    return 'destructive';
-  }
-  return 'outline';
-}
-
-/**
- * Renders outcome buttons for task completion
- *
- * @example
- * ```tsx
- * <OutcomeButtons
- *   outcomes={['Approve', 'Reject', 'Escalate']}
- *   onOutcome={(outcome) => completeTask(outcome)}
- *   disabled={!isFormValid}
- * />
- * ```
+ * Outcome buttons component for Action Center task completion
  */
 export function OutcomeButtons({
   outcomes,
   onOutcome,
   disabled = false,
-  readOnly = false,
   className = '',
 }: OutcomeButtonsProps) {
-  if (readOnly || outcomes.length === 0) {
+  if (!outcomes || outcomes.length === 0) {
     return null;
   }
-
   return (
     <div className={`flex flex-wrap gap-3 ${className}`}>
-      {outcomes.map((outcome) => (
-        <Button
-          key={outcome}
-          variant={getOutcomeVariant(outcome)}
-          onClick={() => onOutcome(outcome)}
-          disabled={disabled}
-          className="min-w-[120px]"
-        >
-          {getOutcomeIcon(outcome)}
-          {outcome}
-        </Button>
-      ))}
-    </div>
-  );
-}
-
-/**
- * Simple approve/reject button pair
- */
-export function ApproveRejectButtons({
-  onApprove,
-  onReject,
-  disabled = false,
-  approveLabel = 'Approve',
-  rejectLabel = 'Reject',
-}: {
-  onApprove: () => void;
-  onReject: () => void;
-  disabled?: boolean;
-  approveLabel?: string;
-  rejectLabel?: string;
-}) {
-  return (
-    <div className="flex gap-3">
-      <Button
-        variant="default"
-        onClick={onApprove}
-        disabled={disabled}
-        className="min-w-[120px] bg-green-600 hover:bg-green-700"
-      >
-        <Check className="h-4 w-4 mr-2" />
-        {approveLabel}
-      </Button>
-      <Button
-        variant="destructive"
-        onClick={onReject}
-        disabled={disabled}
-        className="min-w-[120px]"
-      >
-        <X className="h-4 w-4 mr-2" />
-        {rejectLabel}
-      </Button>
+      {outcomes.map((outcome) => {
+        const style = getOutcomeStyle(outcome);
+        const Icon = style.icon;
+        return (
+          <Button
+            key={outcome}
+            variant={style.variant}
+            onClick={() => onOutcome(outcome)}
+            disabled={disabled}
+            className={`flex items-center gap-2 px-6 py-2 font-medium ${style.className}`}
+          >
+            <Icon className="h-4 w-4" />
+            {outcome}
+          </Button>
+        );
+      })}
     </div>
   );
 }

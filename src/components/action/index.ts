@@ -1,9 +1,8 @@
 /**
- * Action App Components
- *
- * Pre-built components for building UiPath Action Center apps.
+ * Action Components Index
+ * 
+ * Exports all Action Center related components
  */
-
-export { OutcomeButtons, ApproveRejectButtons } from './OutcomeButtons';
 export { ActionFormField, ReadOnlyField } from './ActionFormField';
-export { ActionFormRenderer, CompactActionForm } from './ActionFormRenderer';
+export { OutcomeButtons } from './OutcomeButtons';
+export { ActionFormRenderer } from './ActionFormRenderer';

@@ -1,240 +1,209 @@
 /**
- * ActionFormField Component
- *
- * Renders a form field based on action schema property type.
- * Handles different VB data types and provides appropriate input controls.
+ * Action Form Field Components
+ * 
+ * Provides form field components for Action Center integration:
+ * - ActionFormField: Dynamic form field based on VB data type
+ * - ReadOnlyField: Display-only field for input data
  */
-
+import React from 'react';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { VBDataType, getInputType } from '@/types/action-schema';
-
+import { VBDataType } from '@/types/action-schema';
 interface ActionFormFieldProps {
-  /** Field name (used for form data key) */
   name: string;
-  /** Display label */
   label: string;
-  /** VB data type */
-  type: VBDataType | string;
-  /** Whether field is required */
-  required?: boolean;
-  /** Whether field is read-only */
-  readOnly?: boolean;
-  /** Current field value */
-  value: unknown;
-  /** Callback when value changes */
-  onChange: (value: unknown) => void;
-  /** Field description/help text */
+  type: VBDataType;
+  required: boolean;
+  readOnly: boolean;
+  value: any;
+  onChange: (value: any) => void;
   description?: string;
-  /** Placeholder text */
   placeholder?: string;
-  /** Whether field is a list */
-  isList?: boolean;
-  /** Custom class name */
-  className?: string;
+  min?: number;
+  max?: number;
+  options?: string[];
 }
-
 /**
- * Renders an appropriate input control based on VB data type
- *
- * @example
- * ```tsx
- * <ActionFormField
- *   name="reviewerComments"
- *   label="Comments"
- *   type={VBDataType.String}
- *   required={true}
- *   value={formData.reviewerComments}
- *   onChange={(value) => updateField('reviewerComments', value)}
- * />
- * ```
+ * Dynamic form field component that renders appropriate input based on VB data type
  */
 export function ActionFormField({
   name,
   label,
   type,
-  required = false,
-  readOnly = false,
+  required,
+  readOnly,
   value,
   onChange,
   description,
   placeholder,
-  isList = false,
-  className = '',
+  min,
+  max,
+  options,
 }: ActionFormFieldProps) {
-  const inputType = getInputType(type);
-
-  // Handle checkbox/boolean type
+  const handleChange = (newValue: any) => {
+    if (!readOnly) {
+      onChange(newValue);
+    }
+  };
+  const renderField = () => {
+    switch (type) {
+      case VBDataType.String:
+        if (options && options.length > 0) {
+          // Select dropdown for string with options
+          return (
+            <select
+              id={name}
+              value={value || ''}
+              onChange={(e) => handleChange(e.target.value)}
+              disabled={readOnly}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <option value="">Select...</option>
+              {options.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          );
+        }
+        // Regular text input or textarea for long strings
+        if (description && description.toLowerCase().includes('comment')) {
+          return (
+            <Textarea
+              id={name}
+              value={value || ''}
+              onChange={(e) => handleChange(e.target.value)}
+              disabled={readOnly}
+              placeholder={placeholder}
+              className="min-h-[80px]"
+            />
+          );
+        }
+        return (
+          <Input
+            id={name}
+            type="text"
+            value={value || ''}
+            onChange={(e) => handleChange(e.target.value)}
+            disabled={readOnly}
+            placeholder={placeholder}
+          />
+        );
+      case VBDataType.Int32:
+        return (
+          <Input
+            id={name}
+            type="number"
+            value={value || ''}
+            onChange={(e) => handleChange(parseInt(e.target.value) || undefined)}
+            disabled={readOnly}
+            placeholder={placeholder}
+            min={min}
+            max={max}
+            step="1"
+          />
+        );
+      case VBDataType.Double:
+        return (
+          <Input
+            id={name}
+            type="number"
+            value={value || ''}
+            onChange={(e) => handleChange(parseFloat(e.target.value) || undefined)}
+            disabled={readOnly}
+            placeholder={placeholder}
+            min={min}
+            max={max}
+            step="0.01"
+          />
+        );
+      case VBDataType.Boolean:
+        return (
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id={name}
+              checked={value || false}
+              onCheckedChange={handleChange}
+              disabled={readOnly}
+            />
+            <Label htmlFor={name} className="text-sm font-normal">
+              {label}
+            </Label>
+          </div>
+        );
+      case VBDataType.DateTime:
+        return (
+          <Input
+            id={name}
+            type="datetime-local"
+            value={value || ''}
+            onChange={(e) => handleChange(e.target.value)}
+            disabled={readOnly}
+          />
+        );
+      default:
+        return (
+          <Input
+            id={name}
+            type="text"
+            value={value || ''}
+            onChange={(e) => handleChange(e.target.value)}
+            disabled={readOnly}
+            placeholder={placeholder}
+          />
+        );
+    }
+  };
+  // For boolean fields, the label is handled within the checkbox
   if (type === VBDataType.Boolean) {
     return (
-      <div className={`flex items-center space-x-2 ${className}`}>
-        <Checkbox
-          id={name}
-          checked={Boolean(value)}
-          onCheckedChange={(checked) => onChange(checked)}
-          disabled={readOnly}
-        />
-        <div className="grid gap-1.5 leading-none">
-          <Label
-            htmlFor={name}
-            className={`text-sm font-medium ${required ? 'after:content-["*"] after:ml-0.5 after:text-red-500' : ''}`}
-          >
-            {label}
-          </Label>
-          {description && (
-            <p className="text-sm text-muted-foreground">{description}</p>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // Handle textarea for long strings
-  const isLongText = type === VBDataType.String && (
-    name.toLowerCase().includes('comment') ||
-    name.toLowerCase().includes('description') ||
-    name.toLowerCase().includes('note') ||
-    name.toLowerCase().includes('reason') ||
-    name.toLowerCase().includes('message')
-  );
-
-  if (isLongText) {
-    return (
-      <div className={`space-y-2 ${className}`}>
-        <Label
-          htmlFor={name}
-          className={required ? 'after:content-["*"] after:ml-0.5 after:text-red-500' : ''}
-        >
-          {label}
-        </Label>
-        <Textarea
-          id={name}
-          value={String(value ?? '')}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder || `Enter ${label.toLowerCase()}`}
-          disabled={readOnly}
-          rows={4}
-        />
+      <div className="space-y-2">
+        {renderField()}
         {description && (
           <p className="text-sm text-muted-foreground">{description}</p>
         )}
       </div>
     );
   }
-
-  // Handle number types
-  if (inputType === 'number') {
-    const isInteger = [
-      VBDataType.Int16,
-      VBDataType.Int32,
-      VBDataType.Int64,
-      VBDataType.UInt16,
-      VBDataType.UInt32,
-      VBDataType.UInt64,
-    ].includes(type as VBDataType);
-
-    return (
-      <div className={`space-y-2 ${className}`}>
-        <Label
-          htmlFor={name}
-          className={required ? 'after:content-["*"] after:ml-0.5 after:text-red-500' : ''}
-        >
-          {label}
-        </Label>
-        <Input
-          id={name}
-          type="number"
-          value={value ?? ''}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (val === '') {
-              onChange(undefined);
-            } else {
-              onChange(isInteger ? parseInt(val, 10) : parseFloat(val));
-            }
-          }}
-          placeholder={placeholder || `Enter ${label.toLowerCase()}`}
-          disabled={readOnly}
-          step={isInteger ? 1 : 'any'}
-        />
-        {description && (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        )}
-      </div>
-    );
-  }
-
-  // Handle date type
-  if (type === VBDataType.DateOnly) {
-    return (
-      <div className={`space-y-2 ${className}`}>
-        <Label
-          htmlFor={name}
-          className={required ? 'after:content-["*"] after:ml-0.5 after:text-red-500' : ''}
-        >
-          {label}
-        </Label>
-        <Input
-          id={name}
-          type="date"
-          value={String(value ?? '')}
-          onChange={(e) => onChange(e.target.value)}
-          disabled={readOnly}
-        />
-        {description && (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        )}
-      </div>
-    );
-  }
-
-  // Default text input
   return (
-    <div className={`space-y-2 ${className}`}>
-      <Label
-        htmlFor={name}
-        className={required ? 'after:content-["*"] after:ml-0.5 after:text-red-500' : ''}
-      >
+    <div className="space-y-2">
+      <Label htmlFor={name} className="text-sm font-medium">
         {label}
+        {required && <span className="text-red-500 ml-1">*</span>}
       </Label>
-      <Input
-        id={name}
-        type={inputType}
-        value={String(value ?? '')}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder || `Enter ${label.toLowerCase()}`}
-        disabled={readOnly}
-      />
+      {renderField()}
       {description && (
         <p className="text-sm text-muted-foreground">{description}</p>
       )}
     </div>
   );
 }
-
-/**
- * Read-only display field for input values
- */
-export function ReadOnlyField({
-  label,
-  value,
-  className = '',
-}: {
+interface ReadOnlyFieldProps {
   label: string;
-  value: unknown;
+  value: string | number | boolean | undefined | null;
   className?: string;
-}) {
+}
+/**
+ * Read-only field component for displaying input data
+ */
+export function ReadOnlyField({ label, value, className = '' }: ReadOnlyFieldProps) {
+  const displayValue = () => {
+    if (value === null || value === undefined) {
+      return 'N/A';
+    }
+    if (typeof value === 'boolean') {
+      return value ? 'Yes' : 'No';
+    }
+    return String(value);
+  };
   return (
     <div className={`space-y-2 ${className}`}>
-      <Label className="text-muted-foreground">{label}</Label>
-      <div className="px-3 py-2 bg-muted rounded-md text-sm">
-        {value === null || value === undefined ? (
-          <span className="text-muted-foreground italic">Not provided</span>
-        ) : (
-          String(value)
-        )}
+      <Label className="text-sm font-medium text-gray-700">{label}</Label>
+      <div className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-md text-sm text-gray-900">
+        {displayValue()}
       </div>
     </div>
   );
