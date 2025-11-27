@@ -2,20 +2,32 @@
   "inputs": {
     "type": "object",
     "properties": {
-      "exampleInput": {
+      "applicantName": {
         "type": "string",
         "required": true,
-        "description": "Example input field from automation"
+        "description": "Name of the loan applicant"
+      },
+      "loanAmount": {
+        "type": "number",
+        "required": true,
+        "description": "Requested loan amount in USD"
       }
     }
   },
   "outputs": {
     "type": "object",
     "properties": {
-      "exampleOutput": {
-        "type": "string",
+      "riskFactor": {
+        "type": "integer",
         "required": true,
-        "description": "Example output field user must provide"
+        "minimum": 1,
+        "maximum": 10,
+        "description": "Risk assessment score from 1 (low risk) to 10 (high risk)"
+      },
+      "reviewerComments": {
+        "type": "string",
+        "required": false,
+        "description": "Optional comments from the loan reviewer"
       }
     }
   },
@@ -28,11 +40,11 @@
     "properties": {
       "Approve": {
         "type": "string",
-        "description": "Approve the request"
+        "description": "Approve the loan application"
       },
       "Reject": {
         "type": "string",
-        "description": "Reject the request"
+        "description": "Reject the loan application"
       }
     }
   }
